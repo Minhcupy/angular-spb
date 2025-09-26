@@ -1,0 +1,103 @@
+<h2>Quản lý Sản phẩm</h2>
+
+<!-- Form thêm sản phẩm -->
+<form class="form-add" (ngSubmit)="addProduct()" #prodForm="ngForm">
+  <input [(ngModel)]="newProduct.name" name="name" placeholder="Tên sản phẩm" required />
+  
+  <select [(ngModel)]="newProduct.categoryId" name="categoryId" required>
+    <option value="" disabled selected>-- Chọn loại sản phẩm --</option>
+    <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
+  </select>
+  
+  <input [(ngModel)]="newProduct.quantity" name="quantity" type="number" placeholder="Số lượng" required />
+  <input [(ngModel)]="newProduct.price" name="price" type="number" placeholder="Giá" required />
+  <input [(ngModel)]="newProduct.description" name="description" placeholder="Mô tả" />
+  
+  <input type="file" (change)="onFileSelected($event)" />
+  
+  <button type="submit">Thêm sản phẩm</button>
+</form>
+
+<hr />
+<div class="report-actions">
+  <h3>📑 Xuất báo cáo</h3>
+  <button class="btn report pdf" (click)="exportReport('pdf')">📄 Xuất PDF</button>
+</div>
+<!-- Danh sách sản phẩm -->
+<table class="product-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Tên</th>
+      <th>Loại</th>
+      <th>Số lượng</th>
+      <th>Giá</th>
+      <th>Mô tả</th>
+      <th>Ảnh</th>
+      <th>Hành động</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let p of products; let i = index">
+      <td>{{ i + 1 }}</td>
+
+      <!-- Tên -->
+      <td *ngIf="editingProduct?.id !== p.id">{{ p.name }}</td>
+      <td *ngIf="editingProduct?.id === p.id">
+        <input [(ngModel)]="editingProduct.name" name="editName{{i}}" />
+      </td>
+
+      <!-- Loại -->
+      <td *ngIf="editingProduct?.id !== p.id">{{ p.categoryName }}</td>
+      <td *ngIf="editingProduct?.id === p.id">
+        <select [(ngModel)]="editingProduct.categoryId" name="editCategory{{i}}">
+          <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
+        </select>
+      </td>
+
+      <!-- Số lượng -->
+      <td *ngIf="editingProduct?.id !== p.id">{{ p.quantity }}</td>
+      <td *ngIf="editingProduct?.id === p.id">
+        <input [(ngModel)]="editingProduct.quantity" type="number" name="editQuantity{{i}}" />
+      </td>
+
+      <!-- Giá -->
+      <td *ngIf="editingProduct?.id !== p.id">{{ p.price | number }}</td>
+      <td *ngIf="editingProduct?.id === p.id">
+        <input [(ngModel)]="editingProduct.price" type="number" name="editPrice{{i}}" />
+      </td>
+
+      <!-- Mô tả -->
+      <td *ngIf="editingProduct?.id !== p.id">{{ p.description }}</td>
+      <td *ngIf="editingProduct?.id === p.id">
+        <input [(ngModel)]="editingProduct.description" name="editDesc{{i}}" />
+      </td>
+
+      <!-- Ảnh -->
+      <td>
+        <img [src]="'http://localhost:8080/images/' + p.imageUrl" width="70" height="70" class="product-img"/>
+        <div *ngIf="editingProduct?.id === p.id">
+          <input type="file" (change)="onFileSelected($event)" />
+        </div>
+      </td>
+
+      <!-- Hành động -->
+      <td>
+        <ng-container *ngIf="editingProduct?.id !== p.id">
+          <button class="btn edit" (click)="startEditProduct(p)">Sửa</button>
+          <button class="btn delete" (click)="deleteProduct(p.id)">Xóa</button>
+        </ng-container>
+        <ng-container *ngIf="editingProduct?.id === p.id">
+          <button class="btn save" (click)="saveEditProduct()">Lưu</button>
+          <button class="btn cancel" (click)="cancelEdit()">Hủy</button>
+        </ng-container>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<div class="pagination">
+  <button (click)="goToPage(page-1)" [disabled]="page===0">⬅ Trước</button>
+  <span>Trang {{ page+1 }} / {{ totalPages }}</span>
+  <button (click)="goToPage(page+1)" [disabled]="page+1>=totalPages">Tiếp ➡</button>
+</div>
+

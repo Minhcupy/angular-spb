@@ -1,0 +1,22 @@
+<div class="dashboard">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>Quản trị</h2>
+    <ul>
+      <li [class.active]="activeTab==='category'" (click)="activeTab='category'">Quản lý Category</li>
+      <li [class.active]="activeTab==='product'" (click)="activeTab='product'">Quản lý Sản phẩm</li>
+    </ul>
+  </div>
+
+  <!-- Nội dung chính -->
+  <div class="content">
+    <h1>Trang quản trị</h1>
+
+    <div *ngIf="activeTab==='category'">
+      <app-category-dashboard></app-category-dashboard>
+    </div>
+    <div *ngIf="activeTab==='product'">
+      <app-product-dashboard></app-product-dashboard>
+    </div>
+  </div>
+</div>

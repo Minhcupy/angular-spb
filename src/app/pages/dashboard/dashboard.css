@@ -1,0 +1,256 @@
+/* Tổng thể Dashboard */
+.dashboard {
+  display: flex;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #f9f9f9;
+  min-height: calc(100vh - 60px); /* trừ chiều cao header */
+  margin-top: 0; /* dính sát header */
+}
+
+/* Sidebar */
+.sidebar {
+  width: 220px;
+  background: linear-gradient(180deg, #4a90e2, #7b61ff);
+  color: white;
+  padding: 20px 15px;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 57px;  /* dính ngay dưới header */
+  left: 0;
+  bottom: 0;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar li {
+  padding: 12px 15px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.2s;
+  color: white;
+  background: transparent;   /* ❌ bỏ nền trắng */
+}
+
+.sidebar li:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateX(5px);
+}
+
+.sidebar li.active {
+  background: rgba(255, 255, 255, 0.3);
+  font-weight: bold;
+  color: #fff;
+  border-left: 0px solid #fff;   /* highlight thêm bên trái */
+}
+
+
+/* Nội dung */
+.content {
+  margin-left: 240px;   /* chừa khoảng sidebar */
+  padding: 40px 60px;
+  width: calc(100% - 240px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Container để gói nội dung trong content */
+.content-inner {
+  width: 100%;
+  max-width: 1000px; /* để nội dung không tràn full quá rộng */
+  background: #fff;
+  padding: 25px 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+/* Tiêu đề */
+.content-inner h1 {
+  margin-bottom: 25px;
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+}
+
+/* Form thêm category */
+form {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+}
+
+form input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+form input:focus {
+  outline: none;
+  border-color: #4a90e2;
+  box-shadow: 0 0 6px rgba(74, 144, 226, 0.3);
+}
+
+form button {
+  background: linear-gradient(to right, #4a90e2, #7b61ff);
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+form button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+/* Danh sách Category */
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+li {
+  background: #fafafa;
+  padding: 14px 18px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+li:hover {
+  transform: translateX(5px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+li b {
+  color: #4a90e2;
+}
+
+/* Nút trong danh sách */
+li button {
+  margin-left: 8px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background 0.2s;
+}
+
+li button:first-of-type {
+  background: #4a90e2;
+  color: white;
+}
+
+li button:first-of-type:hover {
+  background: #357abd;
+}
+
+li button:last-of-type {
+  background: #e74c3c;
+  color: white;
+}
+
+li button:last-of-type:hover {
+  background: #c0392b;
+}
+
+.category-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.category-form input {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.category-form button {
+  background: linear-gradient(to right, #4a90e2, #7b61ff);
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.category-form button:hover {
+  opacity: 0.9;
+}
+
+.category-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.category-table th, 
+.category-table td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+  font-size: 14px;
+}
+
+.category-table th {
+  background: linear-gradient(to right, #4a90e2, #7b61ff);
+  color: white;
+  font-weight: 600;
+}
+
+.category-table tr:hover {
+  background: #f9f9f9;
+}
+
+.btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.btn.edit {
+  background: #3498db;
+  color: #fff;
+  margin-right: 6px;
+}
+
+.btn.edit:hover {
+  background: #2980b9;
+}
+
+.btn.delete {
+  background: #e74c3c;
+  color: #fff;
+}
+
+.btn.delete:hover {
+  background: #c0392b;
+}

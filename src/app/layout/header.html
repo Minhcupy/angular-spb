@@ -1,0 +1,35 @@
+<header class="header">
+  <div class="logo">🌐 MyBrand</div>
+
+  <!-- Ô tìm kiếm ở giữa -->
+  <div class="search-container">
+    <input
+      type="text"
+      [(ngModel)]="searchKeyword"
+      placeholder="Tìm sản phẩm..."
+      (keyup.enter)="searchProduct()"
+    />
+    <button (click)="searchProduct()">🔍</button>
+  </div>
+
+  <nav class="nav">
+    <a routerLink="/home" routerLinkActive="active">Trang chủ</a>
+
+    <div class="dropdown">
+      <button class="dropbtn">Danh mục sản phẩm ▾</button>
+      <ul class="dropdown-content">
+        <li *ngFor="let cat of categories" (click)="goToCategory(cat.id)">
+          {{ cat.name }}
+        </li>
+      </ul>
+    </div>
+
+    <a *ngIf="auth.isAuthenticated() && auth.currentUser?.roles?.includes('ROLE_ADMIN')"
+       routerLink="/dashboard"
+       routerLinkActive="active">Dashboard</a>
+
+    <a *ngIf="!auth.isAuthenticated()" routerLink="/login">Đăng nhập</a>
+    <a *ngIf="!auth.isAuthenticated()" routerLink="/register">Đăng ký</a>
+    <button *ngIf="auth.isAuthenticated()" (click)="logout()">Đăng xuất</button>
+  </nav>
+</header>

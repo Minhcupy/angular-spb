@@ -1,0 +1,51 @@
+<h2>Quản lý Category</h2>
+
+<form (ngSubmit)="addCategory()" #catForm="ngForm" class="category-form">
+  <input type="text" [(ngModel)]="newCategory.name" name="name" placeholder="Tên category" required>
+  <input type="text" [(ngModel)]="newCategory.description" name="description" placeholder="Mô tả">
+  <button type="submit">Thêm</button>
+</form>
+
+<hr>
+
+<table class="category-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Tên Category</th>
+      <th>Mô tả</th>
+      <th>Hành động</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let c of categories; let i = index">
+      <td>{{ i + 1 }}</td>
+
+      <!-- Nếu đang edit -->
+      <td *ngIf="editId === c.id; else viewName">
+        <input [(ngModel)]="c.name" name="editName{{i}}" class="edit-input"/>
+      </td>
+      <ng-template #viewName>
+        <td><b>{{ c.name }}</b></td>
+      </ng-template>
+
+      <td *ngIf="editId === c.id; else viewDesc">
+        <input [(ngModel)]="c.description" name="editDesc{{i}}" class="edit-input"/>
+      </td>
+      <ng-template #viewDesc>
+        <td>{{ c.description }}</td>
+      </ng-template>
+
+      <td>
+        <ng-container *ngIf="editId === c.id; else actionBtns">
+          <button class="btn save" (click)="saveCategory(c)">Lưu</button>
+          <button class="btn cancel" (click)="cancelEdit()">Hủy</button>
+        </ng-container>
+        <ng-template #actionBtns>
+          <button class="btn edit" (click)="startEdit(c)">Sửa</button>
+          <button class="btn delete" (click)="deleteCategory(c.id)">Xóa</button>
+        </ng-template>
+      </td>
+    </tr>
+  </tbody>
+</table>
