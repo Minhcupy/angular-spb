@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
-import { AuthService } from './auth.service';
+import { AuthService } from '../service/auth.service';
 import { catchError, switchMap, throwError } from 'rxjs';
 
 export const TokenInterceptor: HttpInterceptorFn = (req, next) => {

@@ -8,7 +8,7 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './product-dashboard.html',
-  styleUrls: ['./dashboard.css', './product-dashboard.css']
+  styleUrls: ['../dashboard.css', './product-dashboard.css']
 })
 export class ProductDashboard implements OnInit {
   categories: any[] = [];

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CategoryDashboard } from './category-dashboard';
-import { ProductDashboard } from './product-dashboard';
+import { CategoryDashboard } from './category/category-dashboard';
+import { ProductDashboard } from './product/product-dashboard';
 
 @Component({
   selector: 'app-dashboard',
