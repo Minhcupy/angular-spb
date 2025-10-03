@@ -2,19 +2,19 @@ import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { FormsModule } from '@angular/forms';  // ✅ cần cho [(ngModel)]
-import { AuthService } from '../service/auth.service';
+import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../service/auth.service';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, FormsModule], // ✅ thêm FormsModule
+  imports: [CommonModule, RouterLink, RouterLinkActive, FormsModule],
   templateUrl: './header.html',
   styleUrls: ['./header.css']
 })
 export class Header implements OnInit {
   categories: any[] = [];
-  searchKeyword: string = ''; // ✅ biến lưu từ khóa tìm kiếm
+  searchKeyword: string = '';
   mobileMenuOpen = false;
 
   constructor(
@@ -49,7 +49,6 @@ export class Header implements OnInit {
     this.mobileMenuOpen = !this.mobileMenuOpen;
   }
 
-  // ✅ Tìm kiếm sản phẩm
   searchProduct() {
     if (!this.searchKeyword.trim()) return;
     this.router.navigate(['/home'], { queryParams: { search: this.searchKeyword } });

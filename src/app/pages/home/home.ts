@@ -15,6 +15,7 @@ export class Home implements OnInit {
   page = 0;
   size = 8;
   totalPages = 0;
+  totalElements = 0;
   pages: number[] = [];
 
   categoryId?: number;
@@ -27,7 +28,7 @@ export class Home implements OnInit {
       this.categoryId = params['category'];
       this.searchKeyword = params['search'];
 
-      this.page = 0; // reset khi filter mới
+      this.page = 0;
 
       if (this.searchKeyword) {
         this.loadSearchProducts(this.searchKeyword, this.page);
@@ -43,7 +44,8 @@ export class Home implements OnInit {
     this.http.get<any>(`http://localhost:8080/products/search?keyword=${keyword}`).subscribe({
       next: res => {
         this.products = res.result || [];
-        this.totalPages = 1; // search hiện tại chưa phân trang
+        this.totalElements = this.products.length;
+        this.totalPages = 1;
         this.page = 0;
         this.pages = [0];
       },
@@ -56,8 +58,9 @@ export class Home implements OnInit {
       next: res => {
         this.products = res.result.content || [];
         this.totalPages = res.result.totalPages;
+        this.totalElements = res.result.totalElements;
         this.page = res.result.number;
-        this.pages = Array.from({ length: this.totalPages }, (_, i) => i);
+        this.pages = this.getVisiblePages();
       },
       error: err => console.error(err)
     });
@@ -68,8 +71,9 @@ export class Home implements OnInit {
       next: res => {
         this.products = res.result.content || [];
         this.totalPages = res.result.totalPages;
+        this.totalElements = res.result.totalElements;
         this.page = res.result.number;
-        this.pages = Array.from({ length: this.totalPages }, (_, i) => i);
+        this.pages = this.getVisiblePages();
       },
       error: err => console.error(err)
     });
@@ -86,4 +90,23 @@ export class Home implements OnInit {
       }
     }
   }
+
+  // ✅ chỉ hiển thị 3 trang gần trang hiện tại
+  getVisiblePages(): number[] {
+    const start = Math.max(0, this.page - 1);
+    const end = Math.min(this.totalPages - 1, this.page + 1);
+    const pages: number[] = [];
+    for (let i = start; i <= end; i++) {
+      pages.push(i);
+    }
+    return pages;
+  }
+
+  // ✅ tính số sản phẩm hiển thị từ - đến
+  getRange() {
+    const from = this.page * this.size + 1;
+    const to = Math.min((this.page + 1) * this.size, this.totalElements);
+    return { from, to };
+  }
 }
+

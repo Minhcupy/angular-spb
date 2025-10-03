@@ -1,0 +1,37 @@
+<div class="account-container">
+  <h2>Quản lý tài khoản</h2>
+
+  <button class="btn btn-primary" (click)="openCreateUser()">Thêm tài khoản</button>
+
+  <table class="table">
+    <thead>
+    <tr>
+      <th>#</th>
+      <th>Tên đăng nhập</th>
+      <th>Email</th>
+      <th>Role</th>
+      <th>Permission</th>
+      <th>Hành động</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let user of users; let i = index">
+      <td>{{ i + 1 }}</td>
+      <td>{{ user.username }}</td>
+      <td>{{ user.email }}</td>
+      <td>
+        <select [(ngModel)]="user.role" (change)="updateRole(user)">
+          <option *ngFor="let r of roles" [value]="r.name">{{ r.name }}</option>
+        </select>
+      </td>
+      <td>
+        <span *ngFor="let p of user.permissions" class="badge">{{ p }}</span>
+      </td>
+      <td>
+        <button (click)="editUser(user)" class="btn btn-sm btn-info">Sửa</button>
+        <button (click)="deleteUser(user.id)" class="btn btn-sm btn-danger">Xóa</button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>

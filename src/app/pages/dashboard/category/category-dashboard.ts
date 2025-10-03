@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import {Component, OnInit} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {CommonModule} from '@angular/common';
+import {FormsModule, NgForm} from '@angular/forms';
+import {ToastService} from '../../../service/toast.service';
 
 @Component({
   selector: 'app-category-dashboard',
@@ -18,7 +19,17 @@ export class CategoryDashboard implements OnInit {
   editId: number | null = null;
   backupCategory: any = {};
 
-  constructor(private http: HttpClient) {}
+  // trạng thái confirm delete
+  confirmDeleteId: number | null = null;
+
+  // ✅ Phân trang
+  page = 0;
+  size = 5;
+  totalPages = 0;
+  totalElements = 0;   // tổng số category
+  pages: number[] = [];
+
+  constructor(private http: HttpClient, private toast: ToastService) {}
 
   ngOnInit(): void {
     this.loadCategories();
@@ -26,47 +37,102 @@ export class CategoryDashboard implements OnInit {
 
   // Lấy danh sách category
   loadCategories() {
-    this.http.get<any>('http://localhost:8080/categories').subscribe(res => {
-      this.categories = res.result;
-    });
+    this.http.get<any>(`http://localhost:8080/categories/paging?page=${this.page}&size=${this.size}`)
+      .subscribe(res => {
+        this.categories = res.result.content;
+        this.totalPages = res.result.totalPages;
+        this.totalElements = res.result.totalElements;
+
+        // ✅ Tạo danh sách số trang (tối đa 3 trang hiển thị)
+        const start = Math.max(0, this.page - 1);
+        const end = Math.min(this.totalPages, start + 3);
+        this.pages = Array.from({ length: end - start }, (_, i) => start + i);
+      });
   }
 
-  // Thêm category
-  addCategory() {
-    this.http.post<any>('http://localhost:8080/categories', this.newCategory).subscribe(() => {
-      this.newCategory = {};
+  goToPage(p: number) {
+    if (p >= 0 && p < this.totalPages) {
+      this.page = p;
       this.loadCategories();
+    }
+  }
+
+  addCategory(form: NgForm) {
+    if (form.invalid) {
+      form.form.markAllAsTouched();
+      this.toast.show('⚠️ Vui lòng nhập đúng thông tin trước khi thêm', 'error');
+      return;
+    }
+
+    this.http.post<any>('http://localhost:8080/categories', this.newCategory).subscribe({
+      next: () => {
+        this.newCategory = {};
+        form.resetForm();
+        this.loadCategories();
+        this.toast.show('✅ Thêm category thành công', 'success');
+      },
+      error: () => this.toast.show('❌ Không thể thêm category', 'error')
     });
   }
 
-  // Bắt đầu sửa (bật input trong bảng)
+  // Bắt đầu sửa
   startEdit(c: any) {
     this.editId = c.id;
-    this.backupCategory = { ...c }; // lưu dữ liệu cũ để hủy
+    this.backupCategory = {...c};
   }
 
   // Hủy sửa
   cancelEdit() {
     const index = this.categories.findIndex(cat => cat.id === this.editId);
     if (index !== -1) {
-      this.categories[index] = { ...this.backupCategory };
+      this.categories[index] = {...this.backupCategory};
     }
     this.editId = null;
+    this.toast.show('ℹ️ Đã hủy chỉnh sửa', 'info');
   }
 
   // Lưu sửa
   saveCategory(c: any) {
-    this.http.put<any>(`http://localhost:8080/categories/${c.id}`, c)
-      .subscribe(() => {
+    this.http.put<any>(`http://localhost:8080/categories/${c.id}`, c).subscribe({
+      next: () => {
         this.editId = null;
         this.loadCategories();
-      });
-  }
-
-  // Xóa category
-  deleteCategory(id: number) {
-    this.http.delete<any>(`http://localhost:8080/categories/${id}`).subscribe(() => {
-      this.loadCategories();
+        this.toast.show('✅ Cập nhật category thành công', 'success');
+      },
+      error: () => this.toast.show('❌ Cập nhật thất bại', 'error')
     });
   }
+
+  // Hiện confirm
+  showConfirmDelete(id: number) {
+    this.confirmDeleteId = id;
+  }
+
+  // Hủy confirm
+  cancelConfirmDelete() {
+    this.confirmDeleteId = null;
+  }
+
+  // Xác nhận xóa
+  confirmDelete() {
+    if (this.confirmDeleteId == null) return;
+
+    this.http.delete<any>(`http://localhost:8080/categories/${this.confirmDeleteId}`).subscribe({
+      next: () => {
+        this.loadCategories();
+        this.toast.show('🗑️ Xóa category thành công', 'success');
+        this.confirmDeleteId = null;
+      },
+      error: (err) => {
+        if (err.status === 409) {
+          this.toast.show('❌ Không thể xóa: Category đang có Product liên quan', 'error');
+        } else {
+          this.toast.show('❌ Xóa thất bại', 'error');
+        }
+        this.confirmDeleteId = null;
+      }
+    });
+  }
+
+  protected readonly Math = Math;
 }

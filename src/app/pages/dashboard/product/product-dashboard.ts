@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ToastService } from '../../../service/toast.service';
 
 @Component({
   selector: 'app-product-dashboard',
@@ -13,19 +14,55 @@ import { FormsModule } from '@angular/forms';
 export class ProductDashboard implements OnInit {
   categories: any[] = [];
   products: any[] = [];
-  newProduct: any = {};
+  newProduct: any = {
+    categoryId: ''
+  };
   selectedFile: File | null = null;
   editingProduct: any = null;
   page = 0;
-  size = 8;   // ✅ mỗi trang 8 sản phẩm
+  size = 8;
   totalPages = 0;
+  totalElements = 0;
+  pages: number[] = [];
 
-  constructor(private http: HttpClient) { }
+  // confirm delete state
+  confirmDeleteId: number | null = null;
+
+  constructor(private http: HttpClient, private toast: ToastService) { }
+
 
   ngOnInit(): void {
     this.loadCategories();
     this.loadProducts();
   }
+
+  showConfirmDelete(id: number) {
+    this.confirmDeleteId = id;
+  }
+
+  cancelConfirmDelete() {
+    this.confirmDeleteId = null;
+  }
+  confirmDelete() {
+    if (this.confirmDeleteId == null) return;
+
+    this.http.delete<any>(`http://localhost:8080/products/${this.confirmDeleteId}`).subscribe({
+      next: () => {
+        this.loadProducts();
+        this.toast.show('🗑️ Xóa sản phẩm thành công', 'success');
+        this.confirmDeleteId = null;
+      },
+      error: (err) => {
+        if (err.status === 409) {
+          this.toast.show('❌ Không thể xóa: Sản phẩm đang được sử dụng', 'error');
+        } else {
+          this.toast.show('❌ Xóa sản phẩm thất bại', 'error');
+        }
+        this.confirmDeleteId = null;
+      }
+    });
+  }
+
 
   loadCategories() {
     this.http.get<any>('http://localhost:8080/categories').subscribe(res => {
@@ -38,6 +75,12 @@ export class ProductDashboard implements OnInit {
       .subscribe(res => {
         this.products = res.result.content;
         this.totalPages = res.result.totalPages;
+        this.totalElements = res.result.totalElements;
+
+        // ✅ Chỉ hiển thị tối đa 3 trang
+        const start = Math.max(0, this.page - 1);
+        const end = Math.min(this.totalPages, start + 3);
+        this.pages = Array.from({ length: end - start }, (_, i) => start + i);
       });
   }
 
@@ -45,7 +88,13 @@ export class ProductDashboard implements OnInit {
     this.selectedFile = event.target.files[0];
   }
 
-  addProduct() {
+  addProduct(form: any) {
+    if (form.invalid) {
+      form.form.markAllAsTouched(); // ép tất cả control hiện lỗi
+      this.toast.show('⚠️ Vui lòng nhập đúng thông tin trước khi thêm', 'error');
+      return;
+    }
+
     const formData = new FormData();
     formData.append('name', this.newProduct.name);
     formData.append('categoryId', this.newProduct.categoryId);
@@ -58,22 +107,44 @@ export class ProductDashboard implements OnInit {
 
     this.http.post<any>('http://localhost:8080/products', formData).subscribe({
       next: () => {
-        this.newProduct = {};
+        this.newProduct = { categoryId: '' }; // reset về mặc định
         this.selectedFile = null;
+        form.resetForm({ categoryId: '' }); // reset form và giữ placeholder danh mục
         this.loadProducts();
-        alert('✅ Thêm sản phẩm thành công');
+        this.toast.show('✅ Thêm sản phẩm thành công', 'success');
       },
-      error: () => alert('❌ Không thêm được sản phẩm')
+      error: () => this.toast.show('❌ Không thêm được sản phẩm', 'error')
     });
   }
+
+
 
   startEditProduct(p: any) {
     this.editingProduct = { ...p };
     this.selectedFile = null;
+
+    // 🔑 Map từ categoryName sang categoryId
+    const matchedCategory = this.categories.find(
+      (c) => c.name.trim().toLowerCase() === p.categoryName.trim().toLowerCase()
+    );
+    if (matchedCategory) {
+      this.editingProduct.categoryId = matchedCategory.id;
+    }
   }
+
 
   saveEditProduct() {
     if (!this.editingProduct) return;
+
+    // ⚠️ Validate: nếu thiếu thông tin thì không lưu
+    if (!this.editingProduct.name || this.editingProduct.name.length < 2 ||
+      !this.editingProduct.categoryId ||
+      !this.editingProduct.quantity || this.editingProduct.quantity < 1 ||
+      !this.editingProduct.price || this.editingProduct.price < 1000) {
+      this.toast.show('⚠️ Vui lòng nhập đúng thông tin trước khi lưu', 'error');
+      return;
+    }
+
     const formData = new FormData();
     formData.append('name', this.editingProduct.name);
     formData.append('categoryId', this.editingProduct.categoryId);
@@ -89,11 +160,12 @@ export class ProductDashboard implements OnInit {
         this.editingProduct = null;
         this.selectedFile = null;
         this.loadProducts();
-        alert('✅ Cập nhật thành công');
+        this.toast.show('✅ Cập nhật thành công', 'success');
       },
-      error: () => alert('❌ Cập nhật thất bại')
+      error: () => this.toast.show('❌ Cập nhật thất bại', 'error')
     });
   }
+
 
   cancelEdit() {
     this.editingProduct = null;
@@ -102,38 +174,39 @@ export class ProductDashboard implements OnInit {
 
   deleteProduct(id: number) {
     if (!confirm('Bạn có chắc muốn xóa?')) return;
-    this.http.delete<any>(`http://localhost:8080/products/${id}`).subscribe(() => {
-      this.loadProducts();
+    this.http.delete<any>(`http://localhost:8080/products/${id}`).subscribe({
+      next: () => {
+        this.loadProducts();
+        this.toast.show('🗑️ Xóa sản phẩm thành công', 'success'); // ✅ thêm toast
+      },
+      error: () => this.toast.show('❌ Xóa sản phẩm thất bại', 'error')
     });
   }
 
   exportReport(format: 'pdf' | 'html') {
     this.http.get(`http://localhost:8080/reports/${format}`, {
-      responseType: 'blob' // nhận file blob
+      responseType: 'blob'
     }).subscribe({
       next: (blob) => {
         const fileName = format === 'pdf' ? 'products.pdf' : 'products.html';
         const url = window.URL.createObjectURL(blob);
-
-        // Tạo link ẩn để tải file
         const a = document.createElement('a');
         a.href = url;
         a.download = fileName;
         a.click();
-
-        // Dọn dẹp
         window.URL.revokeObjectURL(url);
+        this.toast.show(`📄 Xuất báo cáo ${format.toUpperCase()} thành công`, 'success');
       },
-      error: (err) => {
-        console.error(err);
-        alert('❌ Xuất báo cáo thất bại');
-      }
+      error: () => this.toast.show('❌ Xuất báo cáo thất bại', 'error')
     });
   }
+
   goToPage(p: number) {
     if (p >= 0 && p < this.totalPages) {
       this.page = p;
       this.loadProducts();
     }
   }
+
+  protected readonly Math = Math;
 }

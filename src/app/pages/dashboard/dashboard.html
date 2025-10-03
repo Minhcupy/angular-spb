@@ -5,6 +5,7 @@
     <ul>
       <li [class.active]="activeTab==='category'" (click)="activeTab='category'">Quản lý Category</li>
       <li [class.active]="activeTab==='product'" (click)="activeTab='product'">Quản lý Sản phẩm</li>
+      <li [class.active]="activeTab==='account'" (click)="activeTab='account'">Quản lý Tài khoản</li> <!-- 👈 Thêm mới -->
     </ul>
   </div>
 
@@ -17,6 +18,9 @@
     </div>
     <div *ngIf="activeTab==='product'">
       <app-product-dashboard></app-product-dashboard>
+    </div>
+    <div *ngIf="activeTab==='account'">
+      <app-account></app-account> <!-- 👈 Gọi component quản lý tài khoản -->
     </div>
   </div>
 </div>

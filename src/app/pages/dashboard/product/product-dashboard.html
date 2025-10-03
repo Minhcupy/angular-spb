@@ -1,22 +1,75 @@
 <h2>Quản lý Sản phẩm</h2>
 
 <!-- Form thêm sản phẩm -->
-<form class="form-add" (ngSubmit)="addProduct()" #prodForm="ngForm">
-  <input [(ngModel)]="newProduct.name" name="name" placeholder="Tên sản phẩm" required />
-  
-  <select [(ngModel)]="newProduct.categoryId" name="categoryId" required>
-    <option value="" disabled selected>-- Chọn loại sản phẩm --</option>
-    <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
-  </select>
-  
-  <input [(ngModel)]="newProduct.quantity" name="quantity" type="number" placeholder="Số lượng" required />
-  <input [(ngModel)]="newProduct.price" name="price" type="number" placeholder="Giá" required />
-  <input [(ngModel)]="newProduct.description" name="description" placeholder="Mô tả" />
-  
+<form class="form-add" (ngSubmit)="addProduct(prodForm)" #prodForm="ngForm">
+  <!-- Tên sản phẩm -->
+  <div class="form-group">
+    <input [(ngModel)]="newProduct.name"
+           name="name"
+           placeholder="Tên sản phẩm"
+           required minlength="2"
+           #nameCtrl="ngModel"/>
+    <div class="error" *ngIf="nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)">
+      <small *ngIf="nameCtrl.errors?.['required']">Tên sản phẩm là bắt buộc</small>
+      <small *ngIf="nameCtrl.errors?.['minlength']">Tên sản phẩm tối thiểu 2 ký tự</small>
+    </div>
+  </div>
+
+  <!-- Danh mục -->
+  <div class="form-group">
+    <select [(ngModel)]="newProduct.categoryId" name="categoryId" required #catCtrl="ngModel">
+      <option value="" disabled>-- Chọn loại sản phẩm --</option>
+      <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
+    </select>
+    <div class="error" *ngIf="catCtrl.invalid && (catCtrl.dirty || catCtrl.touched)">
+      <small>Vui lòng chọn loại sản phẩm</small>
+    </div>
+  </div>
+
+  <!-- Số lượng -->
+  <div class="form-group">
+    <input [(ngModel)]="newProduct.quantity"
+           name="quantity"
+           type="number"
+           placeholder="Số lượng"
+           required min="1"
+           #qtyCtrl="ngModel"/>
+    <div class="error" *ngIf="qtyCtrl.invalid && (qtyCtrl.dirty || qtyCtrl.touched)">
+      <small *ngIf="qtyCtrl.errors?.['required']">Số lượng là bắt buộc</small>
+      <small *ngIf="qtyCtrl.errors?.['min']">Số lượng phải lớn hơn 0</small>
+    </div>
+  </div>
+
+  <!-- Giá -->
+  <div class="form-group">
+    <input [(ngModel)]="newProduct.price"
+           name="price"
+           type="number"
+           placeholder="Giá"
+           required min="1000"
+           #priceCtrl="ngModel"/>
+    <div class="error" *ngIf="priceCtrl.invalid && (priceCtrl.dirty || priceCtrl.touched)">
+      <small *ngIf="priceCtrl.errors?.['required']">Giá là bắt buộc</small>
+      <small *ngIf="priceCtrl.errors?.['min']">Giá tối thiểu là 1000</small>
+    </div>
+  </div>
+
+  <!-- Mô tả -->
+  <div class="form-group">
+    <input [(ngModel)]="newProduct.description" name="description" placeholder="Mô tả" maxlength="500" #descCtrl="ngModel"/>
+    <div class="error" *ngIf="descCtrl.invalid && (descCtrl.dirty || descCtrl.touched)">
+      <small *ngIf="descCtrl.errors?.['maxlength']">Mô tả tối đa 500 ký tự</small>
+    </div>
+  </div>
+
+  <!-- Ảnh -->
   <input type="file" (change)="onFileSelected($event)" />
-  
+
+  <!-- Nút submit -->
   <button type="submit">Thêm sản phẩm</button>
 </form>
+
+
 
 <hr />
 <div class="report-actions">
@@ -44,34 +97,71 @@
       <!-- Tên -->
       <td *ngIf="editingProduct?.id !== p.id">{{ p.name }}</td>
       <td *ngIf="editingProduct?.id === p.id">
-        <input [(ngModel)]="editingProduct.name" name="editName{{i}}" />
+        <input [(ngModel)]="editingProduct.name"
+               name="editName{{i}}"
+               required minlength="2"
+               #editNameCtrl="ngModel"/>
+        <div class="error" *ngIf="editNameCtrl.invalid && (editNameCtrl.dirty || editNameCtrl.touched)">
+          <small *ngIf="editNameCtrl.errors?.['required']">Tên sản phẩm là bắt buộc</small>
+          <small *ngIf="editNameCtrl.errors?.['minlength']">Tên sản phẩm tối thiểu 2 ký tự</small>
+        </div>
       </td>
 
       <!-- Loại -->
       <td *ngIf="editingProduct?.id !== p.id">{{ p.categoryName }}</td>
       <td *ngIf="editingProduct?.id === p.id">
-        <select [(ngModel)]="editingProduct.categoryId" name="editCategory{{i}}">
+        <select [(ngModel)]="editingProduct.categoryId"
+                name="editCategory{{i}}"
+                required
+                #editCatCtrl="ngModel">
+          <option value="" disabled>-- Chọn loại sản phẩm --</option>
           <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
         </select>
+        <div class="error" *ngIf="editCatCtrl.invalid && (editCatCtrl.dirty || editCatCtrl.touched)">
+          <small>Vui lòng chọn loại sản phẩm</small>
+        </div>
       </td>
 
       <!-- Số lượng -->
       <td *ngIf="editingProduct?.id !== p.id">{{ p.quantity }}</td>
       <td *ngIf="editingProduct?.id === p.id">
-        <input [(ngModel)]="editingProduct.quantity" type="number" name="editQuantity{{i}}" />
+        <input [(ngModel)]="editingProduct.quantity"
+               type="number"
+               name="editQuantity{{i}}"
+               required min="1"
+               #editQtyCtrl="ngModel"/>
+        <div class="error" *ngIf="editQtyCtrl.invalid && (editQtyCtrl.dirty || editQtyCtrl.touched)">
+          <small *ngIf="editQtyCtrl.errors?.['required']">Số lượng là bắt buộc</small>
+          <small *ngIf="editQtyCtrl.errors?.['min']">Số lượng phải lớn hơn 0</small>
+        </div>
       </td>
 
       <!-- Giá -->
       <td *ngIf="editingProduct?.id !== p.id">{{ p.price | number }}</td>
       <td *ngIf="editingProduct?.id === p.id">
-        <input [(ngModel)]="editingProduct.price" type="number" name="editPrice{{i}}" />
+        <input [(ngModel)]="editingProduct.price"
+               type="number"
+               name="editPrice{{i}}"
+               required min="1000"
+               #editPriceCtrl="ngModel"/>
+        <div class="error" *ngIf="editPriceCtrl.invalid && (editPriceCtrl.dirty || editPriceCtrl.touched)">
+          <small *ngIf="editPriceCtrl.errors?.['required']">Giá là bắt buộc</small>
+          <small *ngIf="editPriceCtrl.errors?.['min']">Giá tối thiểu là 1000</small>
+        </div>
       </td>
 
       <!-- Mô tả -->
       <td *ngIf="editingProduct?.id !== p.id">{{ p.description }}</td>
       <td *ngIf="editingProduct?.id === p.id">
-        <input [(ngModel)]="editingProduct.description" name="editDesc{{i}}" />
+        <input [(ngModel)]="editingProduct.description"
+               name="editDesc{{i}}"
+               maxlength="500"
+               #editDescCtrl="ngModel"/>
+        <div class="error" *ngIf="editDescCtrl.invalid && (editDescCtrl.dirty || editDescCtrl.touched)">
+          <small *ngIf="editDescCtrl.errors?.['maxlength']">Mô tả tối đa 500 ký tự</small>
+        </div>
       </td>
+
 
       <!-- Ảnh -->
       <td>
@@ -85,7 +175,7 @@
       <td>
         <ng-container *ngIf="editingProduct?.id !== p.id">
           <button class="btn edit" (click)="startEditProduct(p)">Sửa</button>
-          <button class="btn delete" (click)="deleteProduct(p.id)">Xóa</button>
+          <button class="btn delete" (click)="showConfirmDelete(p.id)">Xóa</button>
         </ng-container>
         <ng-container *ngIf="editingProduct?.id === p.id">
           <button class="btn save" (click)="saveEditProduct()">Lưu</button>
@@ -95,9 +185,38 @@
     </tr>
   </tbody>
 </table>
-<div class="pagination">
-  <button (click)="goToPage(page-1)" [disabled]="page===0">⬅ Trước</button>
-  <span>Trang {{ page+1 }} / {{ totalPages }}</span>
-  <button (click)="goToPage(page+1)" [disabled]="page+1>=totalPages">Tiếp ➡</button>
+
+<!-- ✅ Phân trang -->
+<div class="pagination" *ngIf="totalPages > 1">
+  <span class="range-info">
+    Hiển thị {{ page * size + 1 }}
+    - {{ Math.min((page + 1) * size, totalElements) }}
+    trên {{ totalElements }} sản phẩm
+  </span>
+
+  <!-- Nút Previous -->
+  <button (click)="goToPage(page - 1)" [disabled]="page === 0">⬅ Trước</button>
+
+  <!-- Hiển thị tối đa 3 số trang -->
+  <button *ngFor="let p of pages"
+          (click)="goToPage(p)"
+          [class.active]="p === page">
+    {{ p + 1 }}
+  </button>
+
+  <!-- Nút Next -->
+  <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">Tiếp ➡</button>
 </div>
 
+
+<!-- Popup confirm delete -->
+<div class="confirm-overlay" *ngIf="confirmDeleteId">
+  <div class="confirm-box">
+    <h3>Bạn có chắc muốn xóa sản phẩm này?</h3>
+    <p>Nếu sản phẩm đang được sử dụng trong đơn hàng thì không thể xóa.</p>
+    <div class="actions">
+      <button class="btn cancel" (click)="cancelConfirmDelete()">Hủy</button>
+      <button class="btn delete" (click)="confirmDelete()">Xóa</button>
+    </div>
+  </div>
+</div>

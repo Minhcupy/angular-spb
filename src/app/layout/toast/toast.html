@@ -1,0 +1,7 @@
+<div class="toast-container">
+  <div *ngFor="let toast of toastService.toasts" class="toast {{toast.type}}">
+    {{ toast.message }}
+    <span class="close-btn" (click)="removeToast(toast)">×</span>
+    <div class="progress"></div>
+  </div>
+</div>

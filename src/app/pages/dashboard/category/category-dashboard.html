@@ -1,51 +1,148 @@
 <h2>Quản lý Category</h2>
 
-<form (ngSubmit)="addCategory()" #catForm="ngForm" class="category-form">
-  <input type="text" [(ngModel)]="newCategory.name" name="name" placeholder="Tên category" required>
-  <input type="text" [(ngModel)]="newCategory.description" name="description" placeholder="Mô tả">
+<form #catForm="ngForm" (ngSubmit)="addCategory(catForm)" class="category-form">
+  <!-- Tên Category -->
+  <div class="form-group">
+    <input type="text"
+           [(ngModel)]="newCategory.name"
+           name="name"
+           placeholder="Tên category"
+           required
+           minlength="2"
+           maxlength="100"
+           #nameCtrl="ngModel"
+           class="form-control">
+
+    <!-- Validate lỗi -->
+    <div class="error" *ngIf="nameCtrl.invalid && (nameCtrl.dirty || nameCtrl.touched)">
+      <small *ngIf="nameCtrl.hasError('required')">Tên category là bắt buộc</small>
+      <small *ngIf="nameCtrl.hasError('minlength')">Tên category tối thiểu 2 ký tự</small>
+      <small *ngIf="nameCtrl.hasError('maxlength')">Tên category tối đa 100 ký tự</small>
+    </div>
+  </div>
+
+  <!-- Mô tả -->
+  <div class="form-group">
+    <input type="text"
+           [(ngModel)]="newCategory.description"
+           name="description"
+           placeholder="Mô tả"
+           maxlength="500"
+           #descCtrl="ngModel">
+
+    <div class="error" *ngIf="descCtrl.invalid && descCtrl.touched">
+      <small *ngIf="descCtrl.errors?.['maxlength']">Mô tả tối đa 500 ký tự</small>
+    </div>
+  </div>
+
+  <!-- Nút submit -->
   <button type="submit">Thêm</button>
 </form>
 
 <hr>
 
+<!-- Bảng hiển thị -->
 <table class="category-table">
   <thead>
-    <tr>
-      <th>#</th>
-      <th>Tên Category</th>
-      <th>Mô tả</th>
-      <th>Hành động</th>
-    </tr>
+  <tr>
+    <th>#</th>
+    <th>Tên Category</th>
+    <th>Mô tả</th>
+    <th>Hành động</th>
+  </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let c of categories; let i = index">
-      <td>{{ i + 1 }}</td>
+  <tr *ngFor="let c of categories; let i = index">
+    <td>{{ page * size + i + 1 }}</td>
 
-      <!-- Nếu đang edit -->
-      <td *ngIf="editId === c.id; else viewName">
-        <input [(ngModel)]="c.name" name="editName{{i}}" class="edit-input"/>
-      </td>
-      <ng-template #viewName>
-        <td><b>{{ c.name }}</b></td>
+    <!-- Sửa Tên -->
+    <td *ngIf="editId === c.id; else viewName">
+      <div class="form-group">
+        <input [(ngModel)]="c.name"
+               name="editName{{i}}"
+               required minlength="2" maxlength="100"
+               #editNameCtrl="ngModel"
+               class="edit-input"/>
+        <div class="error" *ngIf="editNameCtrl.invalid && (editNameCtrl.dirty || editNameCtrl.touched)">
+          <small *ngIf="editNameCtrl.errors?.['required']">Tên category là bắt buộc</small>
+          <small *ngIf="editNameCtrl.errors?.['minlength']">Tối thiểu 2 ký tự</small>
+          <small *ngIf="editNameCtrl.errors?.['maxlength']">Tối đa 100 ký tự</small>
+        </div>
+      </div>
+    </td>
+    <ng-template #viewName>
+      <td><b>{{ c.name }}</b></td>
+    </ng-template>
+
+    <!-- Sửa Mô tả -->
+    <td *ngIf="editId === c.id; else viewDesc">
+      <div class="form-group">
+        <input [(ngModel)]="c.description"
+               name="editDesc{{i}}"
+               maxlength="500"
+               #editDescCtrl="ngModel"
+               class="edit-input"/>
+        <div class="error" *ngIf="editDescCtrl.invalid && (editDescCtrl.dirty || editDescCtrl.touched)">
+          <small *ngIf="editDescCtrl.errors?.['maxlength']">Mô tả tối đa 500 ký tự</small>
+        </div>
+      </div>
+    </td>
+    <ng-template #viewDesc>
+      <td>{{ c.description }}</td>
+    </ng-template>
+
+    <!-- Hành động -->
+    <td>
+      <ng-container *ngIf="editId === c.id; else actionBtns">
+        <button class="btn save"
+                (click)="saveCategory(c)"
+                [disabled]=" !c.name || c.name.trim().length < 2 || c.name.length > 100 || (c.description?.length || 0) > 500 ">
+          Lưu
+        </button>
+        <button class="btn cancel" (click)="cancelEdit()">Hủy</button>
+      </ng-container>
+      <ng-template #actionBtns>
+        <button class="btn edit" (click)="startEdit(c)">Sửa</button>
+        <button class="btn delete" (click)="showConfirmDelete(c.id)">Xóa</button>
       </ng-template>
-
-      <td *ngIf="editId === c.id; else viewDesc">
-        <input [(ngModel)]="c.description" name="editDesc{{i}}" class="edit-input"/>
-      </td>
-      <ng-template #viewDesc>
-        <td>{{ c.description }}</td>
-      </ng-template>
-
-      <td>
-        <ng-container *ngIf="editId === c.id; else actionBtns">
-          <button class="btn save" (click)="saveCategory(c)">Lưu</button>
-          <button class="btn cancel" (click)="cancelEdit()">Hủy</button>
-        </ng-container>
-        <ng-template #actionBtns>
-          <button class="btn edit" (click)="startEdit(c)">Sửa</button>
-          <button class="btn delete" (click)="deleteCategory(c.id)">Xóa</button>
-        </ng-template>
-      </td>
-    </tr>
+    </td>
+  </tr>
   </tbody>
 </table>
+
+<div class="pagination" *ngIf="totalPages > 1">
+  <!-- Hiển thị số category -->
+  <span class="range-info">
+    Hiển thị {{ page * size + 1 }} -
+    {{ Math.min((page + 1) * size, totalElements) }}
+    trên {{ totalElements }} Category
+  </span>
+
+  <!-- Nút Previous -->
+  <button (click)="goToPage(page - 1)" [disabled]="page === 0">⬅ Trước</button>
+
+  <!-- Hiển thị tối đa 3 số trang -->
+  <button *ngFor="let p of pages"
+          (click)="goToPage(p)"
+          [class.active]="p === page">
+    {{ p + 1 }}
+  </button>
+
+  <!-- Nút Next -->
+  <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">Tiếp ➡</button>
+</div>
+
+
+<!-- Popup confirm delete -->
+<div class="confirm-overlay" *ngIf="confirmDeleteId">
+  <div class="confirm-box">
+    <h3>Bạn có chắc muốn xóa Category này?</h3>
+    <p>Nếu Category có Product liên quan thì không thể xóa.</p>
+    <div class="actions">
+      <button class="btn cancel" (click)="cancelConfirmDelete()">Hủy</button>
+      <button class="btn delete" (click)="confirmDelete()">Xóa</button>
+    </div>
+  </div>
+</div>
+
+

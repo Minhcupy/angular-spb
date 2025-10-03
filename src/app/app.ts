@@ -1,12 +1,13 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Header } from './layout/header';
+import { Header } from './layout/header/header';
 import { AuthService } from './service/auth.service';
+import {ToastComponent} from './layout/toast/toast';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, Header],
+  imports: [RouterOutlet, Header, ToastComponent],
   templateUrl: './app.html',
   styleUrls: ['./app.css']
 })

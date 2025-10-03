@@ -15,16 +15,25 @@
   </ng-template>
 
   <!-- ✅ Phân trang -->
-<div class="pagination" *ngIf="totalPages > 1">
-  <button (click)="goToPage(page - 1)" [disabled]="page === 0">Trước</button>
+  <div class="pagination" *ngIf="totalPages > 0">
+    <!-- Hiển thị số sản phẩm -->
+    <div class="range-info">
+      Sản phẩm {{ getRange().from }} - {{ getRange().to }} trên {{ totalElements }}
+    </div>
 
-  <!-- Danh sách số trang -->
-  <button *ngFor="let p of pages"
-          (click)="goToPage(p)"
-          [class.active]="p === page">
-    {{ p + 1 }}
-  </button>
+    <!-- Nút Previous -->
+    <button (click)="goToPage(page - 1)" [disabled]="page === 0">Previous</button>
 
-  <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">Sau</button>
+    <!-- 3 trang số -->
+    <button *ngFor="let p of pages"
+            (click)="goToPage(p)"
+            [class.active]="p === page">
+      {{ p + 1 }}
+    </button>
+
+    <!-- Nút Next -->
+    <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">Next</button>
+  </div>
+
 </div>
 

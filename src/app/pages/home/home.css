@@ -1,6 +1,6 @@
 .home-container {
   max-width: 1200px;
-  margin: 40px auto;   /* ✅ tạo khoảng cách với header */
+  margin: 40px auto;
   padding: 20px;
 }
 
@@ -58,24 +58,49 @@
   color: #e91e63;
   font-size: 1.1rem;
 }
+
+/* 🔹 Pagination */
 .pagination {
-  margin-top: 20px;
+  margin-top: 25px;
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pagination .range-info {
+  margin-right: 12px;
+  font-size: 14px;
+  color: #444;
+  font-weight: 500;
 }
 
 .pagination button {
-  padding: 6px 12px;
-  border: 1px solid #ccc;
-  background: white;
+  padding: 8px 14px;
+  border: 1px solid #ddd;
+  background: #fff;
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: all 0.25s ease;
+  min-width: 40px;
+}
+
+.pagination button:hover:not(:disabled) {
+  background: #f4f6f9;
+  border-color: #bbb;
 }
 
 .pagination button.active {
-  background: #007bff;
+  background: linear-gradient(135deg, #4a90e2, #7b61ff);
   color: white;
+  border-color: #4a90e2;
   font-weight: bold;
+  box-shadow: 0 3px 8px rgba(74,144,226,0.3);
 }
 
+.pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
