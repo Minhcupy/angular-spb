@@ -1,16 +1,12 @@
 <div class="account-container">
   <h2>Quản lý tài khoản</h2>
 
-  <button class="btn btn-primary" (click)="openCreateUser()">Thêm tài khoản</button>
-
   <table class="table">
     <thead>
     <tr>
       <th>#</th>
-      <th>Tên đăng nhập</th>
-      <th>Email</th>
+      <th>Username</th>
       <th>Role</th>
-      <th>Permission</th>
       <th>Hành động</th>
     </tr>
     </thead>
@@ -18,18 +14,23 @@
     <tr *ngFor="let user of users; let i = index">
       <td>{{ i + 1 }}</td>
       <td>{{ user.username }}</td>
-      <td>{{ user.email }}</td>
+
+      <!-- Role dropdown -->
       <td>
-        <select [(ngModel)]="user.role" (change)="updateRole(user)">
+        <select [(ngModel)]="user.selectedRole">
           <option *ngFor="let r of roles" [value]="r.name">{{ r.name }}</option>
         </select>
       </td>
+
+      <!-- Hành động -->
       <td>
-        <span *ngFor="let p of user.permissions" class="badge">{{ p }}</span>
-      </td>
-      <td>
-        <button (click)="editUser(user)" class="btn btn-sm btn-info">Sửa</button>
-        <button (click)="deleteUser(user.id)" class="btn btn-sm btn-danger">Xóa</button>
+        <button class="btn btn-sm btn-success" (click)="updateUserRole(user)">
+          Cập nhật
+        </button>
+        <button class="btn btn-sm btn-danger"
+                (click)="deleteUser(user.id, user.username)">
+          Xóa
+        </button>
       </td>
     </tr>
     </tbody>

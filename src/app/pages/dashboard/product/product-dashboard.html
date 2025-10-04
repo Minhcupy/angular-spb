@@ -194,19 +194,40 @@
     trên {{ totalElements }} sản phẩm
   </span>
 
-  <!-- Nút Previous -->
-  <button (click)="goToPage(page - 1)" [disabled]="page === 0">⬅ Trước</button>
+  <!-- Nút First -->
+  <button (click)="goToPage(0)" [disabled]="page === 0">⏮ First</button>
 
-  <!-- Hiển thị tối đa 3 số trang -->
+  <!-- Nút Previous -->
+  <button (click)="goToPage(page - 1)" [disabled]="page === 0">⬅ Previous</button>
+
+  <!-- Trang đầu -->
+  <button (click)="goToPage(0)" [class.active]="page === 0">1</button>
+
+  <!-- Ellipsis đầu -->
+  <span *ngIf="startPage > 1">...</span>
+
+  <!-- Các trang giữa -->
   <button *ngFor="let p of pages"
           (click)="goToPage(p)"
           [class.active]="p === page">
     {{ p + 1 }}
   </button>
 
+  <!-- Ellipsis cuối -->
+  <span *ngIf="endPage < totalPages - 1">...</span>
+
+  <!-- Trang cuối -->
+  <button (click)="goToPage(totalPages - 1)" [class.active]="page === totalPages - 1">
+    {{ totalPages }}
+  </button>
+
   <!-- Nút Next -->
-  <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">Tiếp ➡</button>
+  <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">Next ➡</button>
+
+  <!-- Nút Last -->
+  <button (click)="goToPage(totalPages - 1)" [disabled]="page >= totalPages - 1">Last ⏭</button>
 </div>
+
 
 
 <!-- Popup confirm delete -->

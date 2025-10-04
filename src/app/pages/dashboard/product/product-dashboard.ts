@@ -25,6 +25,9 @@ export class ProductDashboard implements OnInit {
   totalElements = 0;
   pages: number[] = [];
 
+  startPage = 0;
+  endPage = 0;
+
   // confirm delete state
   confirmDeleteId: number | null = null;
 
@@ -77,12 +80,25 @@ export class ProductDashboard implements OnInit {
         this.totalPages = res.result.totalPages;
         this.totalElements = res.result.totalElements;
 
-        // ✅ Chỉ hiển thị tối đa 3 trang
-        const start = Math.max(0, this.page - 1);
-        const end = Math.min(this.totalPages, start + 3);
-        this.pages = Array.from({ length: end - start }, (_, i) => start + i);
+        // ✅ Cửa sổ trang động (hiện tối đa 3 số)
+        const maxPagesToShow = 3;
+        let start = Math.max(1, this.page - 1);
+        let end = Math.min(this.totalPages - 2, this.page + 1);
+
+        if (this.page === 0) {
+          end = Math.min(maxPagesToShow, this.totalPages - 2);
+        }
+        if (this.page === this.totalPages - 1) {
+          start = Math.max(this.totalPages - maxPagesToShow - 1, 1);
+        }
+
+        this.pages = [];
+        for (let i = start; i <= end; i++) {
+          this.pages.push(i);
+        }
       });
   }
+
 
   onFileSelected(event: any) {
     this.selectedFile = event.target.files[0];

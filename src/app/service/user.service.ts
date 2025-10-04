@@ -1,4 +1,3 @@
-// src/app/services/user.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -17,8 +16,9 @@ export class UserService {
   }
 
   /** Lấy danh sách tất cả user */
-  getUsers(): Observable<any[]> {
-    return this.http.get<any[]>(this.apiUrl);
+  getUsers(): Observable<any> {
+    // BE trả { code, result } => nên để Observable<any>
+    return this.http.get<any>(this.apiUrl);
   }
 
   /** Lấy chi tiết 1 user */
@@ -30,19 +30,18 @@ export class UserService {
   updateUser(id: string, user: any): Observable<any> {
     return this.http.put<any>(`${this.apiUrl}/${id}`, user);
   }
+// ✅ Lấy user có phân trang
+  getUsersPaging(page: number, size: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/paging?page=${page}&size=${size}`);
+  }
 
   /** Xóa user */
   deleteUser(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
-  /** Cập nhật role cho user */
-  updateUserRoles(id: string, roles: string[]): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/${id}/roles`, { roles });
-  }
-
-  /** Cập nhật permission cho user (nếu BE hỗ trợ trực tiếp) */
-  updateUserPermissions(id: string, permissions: string[]): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}/${id}/permissions`, { permissions });
+  /** Gán role cho user */
+  updateUserRole(userId: string, roleName: string): Observable<any> {
+    return this.http.put(`${this.apiUrl}/${userId}/roles`, { name: roleName });
   }
 }

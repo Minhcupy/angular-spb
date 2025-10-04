@@ -9,6 +9,16 @@ export interface Product {
   price: number;
   description: string;
   imageUrl: string;
+  quantity: number;
+}
+
+export interface PagedResponse<T> {
+  content: T[];
+  pageNumber: number;
+  pageSize: number;
+  totalElements: number;
+  totalPages: number;
+  last: boolean;
 }
 
 @Injectable({
@@ -19,7 +29,22 @@ export class ProductService {
 
   constructor(private http: HttpClient) {}
 
-  getProducts(): Observable<Product[]> {
-    return this.http.get<Product[]>(this.apiUrl);
+  getProducts(page: number, size: number): Observable<PagedResponse<Product>> {
+    return this.http.get<PagedResponse<Product>>(
+      `${this.apiUrl}?page=${page}&size=${size}`
+    );
+  }
+
+  getProductsByCategory(categoryId: number, page: number, size: number): Observable<PagedResponse<Product>> {
+    return this.http.get<PagedResponse<Product>>(
+      `${this.apiUrl}/category/${categoryId}?page=${page}&size=${size}`
+    );
+  }
+
+  searchProducts(keyword: string, page: number, size: number): Observable<PagedResponse<Product>> {
+    return this.http.get<PagedResponse<Product>>(
+      `${this.apiUrl}/search?keyword=${keyword}&page=${page}&size=${size}`
+    );
   }
 }
+

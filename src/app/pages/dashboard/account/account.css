@@ -1,0 +1,92 @@
+/* Container */
+/*.account-container {*/
+/*  margin: 20px auto;*/
+/*  padding: 20px;*/
+/*  max-width: 1000px;*/
+/*  background: #fff;*/
+/*  border-radius: 12px;*/
+/*  box-shadow: 0 4px 12px rgba(0,0,0,0.08);*/
+/*}*/
+
+/* Tiêu đề */
+.account-container h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Bảng */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.table th {
+  background: linear-gradient(135deg, #6a5af9, #4a90e2);
+  color: white;
+  text-align: center;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.table td {
+  padding: 14px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 14px;
+  text-align: center;
+}
+
+.table tr:hover {
+  background: #fafafa;
+}
+
+/* Dropdown role */
+.table td select {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fefefe;
+  font-size: 13px;
+  transition: all 0.25s ease;
+}
+
+.table td select:focus {
+  border-color: #6a5af9;
+  box-shadow: 0 0 4px rgba(106, 90, 249, 0.25);
+  outline: none;
+}
+
+/* Buttons */
+.btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0 3px;
+  transition: all 0.25s ease;
+}
+
+.btn-success {
+  background: #2ecc71;
+  color: white;
+}
+
+.btn-danger {
+  background: #e74c3c;
+  color: white;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  opacity: 0.95;
+}

@@ -1,15 +1,19 @@
 <div class="home-container">
   <h1>Danh sách sản phẩm</h1>
 
+  <!-- Danh sách sản phẩm -->
   <div class="product-list" *ngIf="products.length > 0; else noData">
     <div class="product-card" *ngFor="let p of products">
-      <img [src]="'http://localhost:8080/images/' + p.imageUrl" alt="{{ p.name }}" class="product-img" />
+      <img [src]="'http://localhost:8080/images/' + p.imageUrl"
+           alt="{{ p.name }}"
+           class="product-img" />
       <h3>{{ p.name }}</h3>
       <p class="price">Giá: {{ p.price | number }} VND</p>
       <p>Số lượng: {{ p.quantity }}</p>
     </div>
   </div>
 
+  <!-- Template khi không có dữ liệu -->
   <ng-template #noData>
     <p>Chưa có sản phẩm nào</p>
   </ng-template>
@@ -22,18 +26,20 @@
     </div>
 
     <!-- Nút Previous -->
-    <button (click)="goToPage(page - 1)" [disabled]="page === 0">Previous</button>
+    <button (click)="goToPage(page - 1)" [disabled]="page === 0">
+      « Previous
+    </button>
 
-    <!-- 3 trang số -->
+    <!-- Danh sách số trang -->
     <button *ngFor="let p of pages"
             (click)="goToPage(p)"
-            [class.active]="p === page">
+            [ngClass]="{'active': p === page}">
       {{ p + 1 }}
     </button>
 
     <!-- Nút Next -->
-    <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">Next</button>
+    <button (click)="goToPage(page + 1)" [disabled]="page >= totalPages - 1">
+      Next »
+    </button>
   </div>
-
 </div>
-

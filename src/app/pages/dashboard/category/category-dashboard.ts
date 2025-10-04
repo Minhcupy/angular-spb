@@ -28,6 +28,8 @@ export class CategoryDashboard implements OnInit {
   totalPages = 0;
   totalElements = 0;   // tổng số category
   pages: number[] = [];
+  startPage = 0;
+  endPage = 0;
 
   constructor(private http: HttpClient, private toast: ToastService) {}
 
@@ -43,13 +45,23 @@ export class CategoryDashboard implements OnInit {
         this.totalPages = res.result.totalPages;
         this.totalElements = res.result.totalElements;
 
-        // ✅ Tạo danh sách số trang (tối đa 3 trang hiển thị)
-        const start = Math.max(0, this.page - 1);
-        const end = Math.min(this.totalPages, start + 3);
-        this.pages = Array.from({ length: end - start }, (_, i) => start + i);
+        const maxPagesToShow = 3;
+        this.startPage = Math.max(1, this.page - 1);
+        this.endPage = Math.min(this.totalPages - 2, this.page + 1);
+
+        if (this.page === 0) {
+          this.endPage = Math.min(maxPagesToShow, this.totalPages - 2);
+        }
+        if (this.page === this.totalPages - 1) {
+          this.startPage = Math.max(this.totalPages - maxPagesToShow - 1, 1);
+        }
+
+        this.pages = [];
+        for (let i = this.startPage; i <= this.endPage; i++) {
+          this.pages.push(i);
+        }
       });
   }
-
   goToPage(p: number) {
     if (p >= 0 && p < this.totalPages) {
       this.page = p;

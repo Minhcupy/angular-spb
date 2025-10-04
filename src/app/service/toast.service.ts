@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 export interface Toast {
   message: string;
-  type: 'success' | 'error' | 'info';
+  type: 'success' | 'error' | 'info' | 'warning'; // 👉 thêm warning
 }
 
 @Injectable({
@@ -11,7 +11,7 @@ export interface Toast {
 export class ToastService {
   toasts: Toast[] = [];
 
-  show(message: string, type: 'success' | 'error' | 'info' = 'info') {
+  show(message: string, type: 'success' | 'error' | 'info' | 'warning' = 'info') {
     const toast: Toast = { message, type };
     this.toasts.push(toast);
 
