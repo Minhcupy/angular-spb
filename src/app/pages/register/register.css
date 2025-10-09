@@ -71,3 +71,16 @@
   color: red;
   text-align: center;
 }
+
+.error-msg {
+  color: #e74c3c;
+  font-size: 13px;
+  margin-top: 5px;
+  text-align: left;
+}
+
+.success-msg {
+  color: #28a745;
+  font-weight: 500;
+  margin-top: 10px;
+}

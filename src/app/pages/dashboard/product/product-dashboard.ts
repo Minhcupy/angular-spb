@@ -99,6 +99,21 @@ export class ProductDashboard implements OnInit {
       });
   }
 
+  private handleError(err: any, fallbackMsg: string) {
+    if (err.error?.result) {
+      // ⚡ Có map lỗi trả từ backend
+      Object.values(err.error.result).forEach((msg) => {
+        this.toast.show(`❌ ${msg}`, 'error');
+      });
+    } else if (err.error?.message) {
+      // ⚡ Có message trực tiếp
+      this.toast.show(`❌ ${err.error.message}`, 'error');
+    } else {
+      // ⚡ Không có gì
+      this.toast.show(`❌ ${fallbackMsg}`, 'error');
+    }
+  }
+
 
   onFileSelected(event: any) {
     this.selectedFile = event.target.files[0];
@@ -106,8 +121,20 @@ export class ProductDashboard implements OnInit {
 
   addProduct(form: any) {
     if (form.invalid) {
-      form.form.markAllAsTouched(); // ép tất cả control hiện lỗi
+      form.form.markAllAsTouched();
       this.toast.show('⚠️ Vui lòng nhập đúng thông tin trước khi thêm', 'error');
+      return;
+    }
+
+    // ✅ Check trùng tên trong cùng danh mục
+    const isDuplicate = this.products.some(
+      p =>
+        p.name.trim().toLowerCase() === this.newProduct.name.trim().toLowerCase() &&
+        p.categoryId === +this.newProduct.categoryId
+    );
+
+    if (isDuplicate) {
+      this.toast.show('⚠️ Tên sản phẩm đã tồn tại trong cùng danh mục', 'error');
       return;
     }
 
@@ -123,13 +150,13 @@ export class ProductDashboard implements OnInit {
 
     this.http.post<any>('http://localhost:8080/products', formData).subscribe({
       next: () => {
-        this.newProduct = { categoryId: '' }; // reset về mặc định
+        this.newProduct = { categoryId: '' };
         this.selectedFile = null;
-        form.resetForm({ categoryId: '' }); // reset form và giữ placeholder danh mục
+        form.resetForm({ categoryId: '' });
         this.loadProducts();
         this.toast.show('✅ Thêm sản phẩm thành công', 'success');
       },
-      error: () => this.toast.show('❌ Không thêm được sản phẩm', 'error')
+      error: (err) => this.handleError(err, 'Không thêm được sản phẩm')
     });
   }
 
@@ -152,7 +179,20 @@ export class ProductDashboard implements OnInit {
   saveEditProduct() {
     if (!this.editingProduct) return;
 
-    // ⚠️ Validate: nếu thiếu thông tin thì không lưu
+    // ✅ Check trùng tên & cùng danh mục
+    const isDuplicate = this.products.some(
+      p =>
+        p.id !== this.editingProduct.id &&
+        p.name.trim().toLowerCase() === this.editingProduct.name.trim().toLowerCase() &&
+        p.categoryId === +this.editingProduct.categoryId
+    );
+
+    if (isDuplicate) {
+      this.toast.show('⚠️ Tên sản phẩm đã tồn tại trong cùng danh mục', 'error');
+      return;
+    }
+
+    // ⚠️ Validate chung
     if (!this.editingProduct.name || this.editingProduct.name.length < 2 ||
       !this.editingProduct.categoryId ||
       !this.editingProduct.quantity || this.editingProduct.quantity < 1 ||
@@ -178,7 +218,7 @@ export class ProductDashboard implements OnInit {
         this.loadProducts();
         this.toast.show('✅ Cập nhật thành công', 'success');
       },
-      error: () => this.toast.show('❌ Cập nhật thất bại', 'error')
+      error: (err) => this.handleError(err, '❌ Cập nhật thất bại')
     });
   }
 

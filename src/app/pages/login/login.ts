@@ -15,15 +15,35 @@ export class Login {
   username = '';
   password = '';
   error = '';
+  success = '';
 
-  constructor(private auth: AuthService, private router: Router) { }
+  constructor(private auth: AuthService, private router: Router) {}
+
+  /** ✅ Validate dữ liệu trước khi gửi */
+  validateForm(): string | null {
+    if (!this.username.trim()) return 'Tên đăng nhập không được để trống';
+    if (!this.password.trim()) return 'Mật khẩu không được để trống';
+    return null;
+  }
 
   onLogin() {
+    this.error = '';
+    this.success = '';
+
+    const msg = this.validateForm();
+    if (msg) {
+      this.error = msg;
+      return;
+    }
+
     this.auth.login(this.username, this.password).subscribe({
       next: () => {
-        // Không cần navigate ở đây nữa
+        this.success = 'Đăng nhập thành công! Đang chuyển hướng...';
+        setTimeout(() => this.router.navigate(['/home']), 1200);
       },
-      error: () => this.error = 'Sai tài khoản hoặc mật khẩu'
+      error: () => {
+        this.error = 'Sai tài khoản hoặc mật khẩu';
+      }
     });
   }
 }

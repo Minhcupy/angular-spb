@@ -22,6 +22,8 @@ export class CategoryDashboard implements OnInit {
   // trạng thái confirm delete
   confirmDeleteId: number | null = null;
 
+  selectedCategory: any = null;
+
   // ✅ Phân trang
   page = 0;
   size = 5;
@@ -83,7 +85,20 @@ export class CategoryDashboard implements OnInit {
         this.loadCategories();
         this.toast.show('✅ Thêm category thành công', 'success');
       },
-      error: () => this.toast.show('❌ Không thể thêm category', 'error')
+      error: (err) => {
+        // Ưu tiên lấy message từ backend
+        if (err.error?.message) {
+          this.toast.show(`❌ ${err.error.message}`, 'error');
+        } else if (err.error?.result) {
+          // (phòng khi backend sau này trả về map lỗi)
+          const errors = err.error.result;
+          Object.values(errors).forEach(msg => {
+            this.toast.show(`❌ ${msg}`, 'error');
+          });
+        } else {
+          this.toast.show('❌ Lỗi không xác định khi thêm category', 'error');
+        }
+      }
     });
   }
 
@@ -105,25 +120,52 @@ export class CategoryDashboard implements OnInit {
 
   // Lưu sửa
   saveCategory(c: any) {
+    // ⚡ Kiểm tra trùng tên với các category khác (trừ chính nó)
+    const isDuplicate = this.categories.some(
+      cat => cat.id !== c.id && cat.name.trim().toLowerCase() === c.name.trim().toLowerCase()
+    );
+
+    if (isDuplicate) {
+      this.toast.show('⚠️ Tên Category đã tồn tại', 'error');
+      return; // dừng không gửi request
+    }
+
     this.http.put<any>(`http://localhost:8080/categories/${c.id}`, c).subscribe({
       next: () => {
         this.editId = null;
         this.loadCategories();
         this.toast.show('✅ Cập nhật category thành công', 'success');
       },
-      error: () => this.toast.show('❌ Cập nhật thất bại', 'error')
+      error: (err) => {
+        // Ưu tiên lấy message từ backend
+        if (err.error?.message) {
+          this.toast.show(`❌ ${err.error.message}`, 'error');
+        } else if (err.error?.result) {
+          // (phòng khi backend sau này trả về map lỗi)
+          const errors = err.error.result;
+          Object.values(errors).forEach(msg => {
+            this.toast.show(`❌ ${msg}`, 'error');
+          });
+        } else {
+          this.toast.show('❌ Lỗi không xác định khi thêm category', 'error');
+        }
+      }
     });
   }
+
 
   // Hiện confirm
   showConfirmDelete(id: number) {
     this.confirmDeleteId = id;
+    this.selectedCategory = this.categories.find(c => c.id === id);
   }
 
   // Hủy confirm
   cancelConfirmDelete() {
     this.confirmDeleteId = null;
+    this.selectedCategory = null;
   }
+
 
   // Xác nhận xóa
   confirmDelete() {
@@ -136,15 +178,17 @@ export class CategoryDashboard implements OnInit {
         this.confirmDeleteId = null;
       },
       error: (err) => {
-        if (err.status === 409) {
-          this.toast.show('❌ Không thể xóa: Category đang có Product liên quan', 'error');
+        if (err.error?.message?.includes('Category này đang chứa sản phẩm')) {
+          this.toast.show('⚠️ Không thể xóa: Category đang có sản phẩm liên quan', 'error');
         } else {
-          this.toast.show('❌ Xóa thất bại', 'error');
+          this.toast.show('❌ Xóa category thất bại', 'error');
         }
         this.confirmDeleteId = null;
       }
     });
   }
+
+
 
   protected readonly Math = Math;
 }

@@ -31,7 +31,7 @@ export class Account implements OnInit {
     this.userService.getUsers().subscribe(res => {
       this.users = res.result.map((u: any) => ({
         ...u,
-        selectedRole: u.roles && u.roles.length > 0 ? u.roles[0].name : null
+        selectedRole: u.roleName || null
       }));
     });
   }

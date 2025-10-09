@@ -105,14 +105,16 @@ export class Home implements OnInit {
 
   /** 🔹 chỉ hiển thị 3 trang gần trang hiện tại */
   getVisiblePages(): number[] {
+    const maxVisible = 3; // chỉ hiển thị 3 trang lân cận
     const start = Math.max(0, this.page - 1);
-    const end = Math.min(this.totalPages - 1, this.page + 1);
+    const end = Math.min(this.totalPages - 1, start + maxVisible - 1);
     const pages: number[] = [];
     for (let i = start; i <= end; i++) {
       pages.push(i);
     }
     return pages;
   }
+
 
   /** 🔹 tính số sản phẩm hiển thị từ - đến */
   getRange() {

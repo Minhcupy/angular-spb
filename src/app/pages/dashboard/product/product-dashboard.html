@@ -91,8 +91,9 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let p of products; let i = index">
-      <td>{{ i + 1 }}</td>
+  <tr *ngFor="let p of products; let i = index">
+    <td>{{ i + 1 + page * size }}</td>
+
 
       <!-- Tên -->
       <td *ngIf="editingProduct?.id !== p.id">{{ p.name }}</td>

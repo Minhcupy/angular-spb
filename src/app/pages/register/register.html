@@ -1,19 +1,28 @@
 <div class="register-container">
   <h2>Đăng ký</h2>
-  <form (ngSubmit)="onRegister()">
-    <div>
+
+  <form (ngSubmit)="onRegister()" novalidate>
+    <div class="form-group">
       <label for="username">Tên đăng nhập</label>
-      <input id="username" [(ngModel)]="username" name="username" required />
+      <input id="username" [(ngModel)]="username" name="username" required placeholder="Nhập tên đăng nhập" />
     </div>
-    <div>
+
+    <div class="form-group">
       <label for="password">Mật khẩu</label>
-      <input id="password" type="password" [(ngModel)]="password" name="password" required />
+      <input id="password" type="password" [(ngModel)]="password" name="password" required placeholder="Nhập mật khẩu" />
+      <small *ngIf="password && password.length < 6" class="error-msg">
+        Mật khẩu phải có ít nhất 6 ký tự
+      </small>
     </div>
-    <div>
+
+    <div class="form-group">
       <label for="dob">Ngày sinh</label>
-      <input id="dob" type="date" [(ngModel)]="dob" name="dob" required />
+      <input id="dob" type="date" lang="vi" [(ngModel)]="dob" name="dob" required />
     </div>
-    <button type="submit">Đăng ký</button>
+
+    <button type="submit" class="btn-register">Đăng ký</button>
   </form>
-  <p *ngIf="error" style="color:red">{{ error }}</p>
+
+  <p *ngIf="error" class="error-msg">{{ error }}</p>
+  <p *ngIf="success" class="success-msg">{{ success }}</p>
 </div>

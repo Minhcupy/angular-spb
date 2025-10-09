@@ -153,14 +153,31 @@
 </div>
 
 
-<!-- Popup confirm delete -->
+<!-- Popup confirm delete --><!-- Popup confirm delete -->
 <div class="confirm-overlay" *ngIf="confirmDeleteId">
   <div class="confirm-box">
     <h3>Bạn có chắc muốn xóa Category này?</h3>
-    <p>Nếu Category có Product liên quan thì không thể xóa.</p>
+
+    <!-- Nếu có sản phẩm -->
+    <p *ngIf="selectedCategory?.productCount && selectedCategory.productCount > 0" class="warning">
+      ⚠️ Category này đang chứa {{ selectedCategory.productCount }} sản phẩm, không thể xóa.
+    </p>
+
+    <!-- Nếu không có sản phẩm hoặc productCount = null -->
+    <p *ngIf="!selectedCategory?.productCount || selectedCategory.productCount === 0">
+      ✅ Category này không có sản phẩm, bạn có thể xóa.
+    </p>
+
     <div class="actions">
       <button class="btn cancel" (click)="cancelConfirmDelete()">Hủy</button>
-      <button class="btn delete" (click)="confirmDelete()">Xóa</button>
+
+      <!-- Nút Xóa chỉ hiện khi productCount = null hoặc 0 -->
+      <button
+        *ngIf="!selectedCategory?.productCount || selectedCategory.productCount === 0"
+        class="btn delete"
+        (click)="confirmDelete()">
+        Xóa
+      </button>
     </div>
   </div>
 </div>
